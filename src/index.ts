@@ -28,6 +28,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import type { Component } from "@earendil-works/pi-tui";
 import { codeToANSI } from "@shikijs/cli";
 import * as Diff from "diff";
+import { registerBashSnapshot } from "./bash-snapshot.js";
 import {
 	type ApplyPatchChange,
 	type ApplyPatchResult,
@@ -1368,6 +1369,7 @@ export const __testing = {
 };
 
 export default async function diffRendererExtension(pi: ExtensionAPI): Promise<void> {
+	registerBashSnapshot(pi);
 	// Apply diff theme palette from settings/presets before rendering
 	applySharedDiffPalette();
 	// Resolve hunk separator style from env var
