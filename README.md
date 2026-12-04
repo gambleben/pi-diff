@@ -86,6 +86,16 @@ Both views show:
 - Hunk separators (`··· N unmodified lines ···`)
 - Word-level emphasis on paired add/del lines
 
+## Bash snapshot tracking
+
+pi-diff also tracks file changes made by `bash` commands. On each `bash` tool call it snapshots the targeted files/directories (using APFS clones where available), then on the result computes a diff and renders it with the same syntax-highlighted renderer — split view when eligible, unified otherwise.
+
+- **Read-only commands are skipped** — `ls`, `cat`, `grep`, `find`, `stat`, `wc`, etc. never trigger a snapshot.
+- **Scoped snapshots** — only files/dirs referenced by the command are captured, not the whole workspace. `.git`, `node_modules`, `.venv`, `dist`, and similar directories are ignored.
+- **Undo** — `/bash-undo` previews and reverts the most recent bash change (pass `-y` to skip confirmation). `/bash-history` lists recent snapshots and lets you pick one to revert. History is kept for the session (up to 10 entries) and cleaned up on shutdown.
+
+The diff is shown as a `bash-diff` message after the command runs, with the scope and the undo hint in the header.
+
 ## Configuration
 
 ### Disable pi-diff tools
