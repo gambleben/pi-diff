@@ -351,9 +351,9 @@ async function renderPatch(patch: string): Promise<string> {
 }
 
 export function registerBashSnapshot(pi: ExtensionAPI): void {
-	if (typeof pi.registerMessageRenderer === "function") {
-		pi.registerMessageRenderer("bash-diff", (message, _opt, theme) => {
-			const details = message.details as
+	if (typeof pi.registerEntryRenderer === "function") {
+		pi.registerEntryRenderer("bash-diff", (entry, _opt, theme) => {
+			const details = entry.data as
 				| { patch: string; targets: string[]; command: string; rendered?: string }
 				| undefined;
 			if (!details?.patch) return new Text("", 0, 0);
@@ -420,16 +420,11 @@ export function registerBashSnapshot(pi: ExtensionAPI): void {
 				}
 				return undefined;
 			});
-			pi.sendMessage({
-				customType: "bash-diff",
-				content: patch,
-				display: true,
-				details: {
-					patch,
-					targets: record.relTargets,
-					command: record.command,
-					rendered,
-				},
+			pi.appendEntry("bash-diff", {
+				patch,
+				targets: record.relTargets,
+				command: record.command,
+				rendered,
 			});
 		});
 
