@@ -41,6 +41,10 @@ export interface PiDiffJson {
 	longLines?: "wrap" | "scroll";
 	/** Show file-header with filename and stats. */
 	fileHeader?: boolean;
+	/** Minimum renderer width for split view. */
+	splitMinWidth?: number;
+	/** Minimum per-side code column width for split view. */
+	splitMinCodeWidth?: number;
 	/** Named diff color preset. */
 	theme?: string;
 	/** Shiki syntax theme name. */
@@ -181,4 +185,14 @@ export function configShikiTheme(cwd?: string): string | undefined {
 
 export function configColors(cwd?: string): PiDiffJson["colors"] {
 	return loadPiDiffConfig(cwd).colors;
+}
+
+export function configSplitMinWidth(cwd?: string): number | undefined {
+	const v = loadPiDiffConfig(cwd).splitMinWidth;
+	return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined;
+}
+
+export function configSplitMinCodeWidth(cwd?: string): number | undefined {
+	const v = loadPiDiffConfig(cwd).splitMinCodeWidth;
+	return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined;
 }

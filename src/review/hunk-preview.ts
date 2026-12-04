@@ -3,7 +3,7 @@ import { extname } from "node:path";
 
 import { codeToANSI } from "@shikijs/cli";
 import * as Diff from "diff";
-import { configIndicatorStyle } from "../core/config.js";
+import { configIndicatorStyle, configSplitMinCodeWidth, configSplitMinWidth } from "../core/config.js";
 import { getSepStyle, type ParsedDiff, sepLabelSplit, sepLabelUnified } from "../core/diff.js";
 import type { ReviewHunk } from "./git.js";
 
@@ -122,8 +122,8 @@ const DIFF_PRESETS: Record<string, DiffPreset> = {
 	},
 };
 
-const SPLIT_MIN_WIDTH = envInt("DIFF_SPLIT_MIN_WIDTH", 80);
-const SPLIT_MIN_CODE_WIDTH = envInt("DIFF_SPLIT_MIN_CODE_WIDTH", 24);
+const SPLIT_MIN_WIDTH = envInt("DIFF_SPLIT_MIN_WIDTH", configSplitMinWidth() ?? 80);
+const SPLIT_MIN_CODE_WIDTH = envInt("DIFF_SPLIT_MIN_CODE_WIDTH", configSplitMinCodeWidth() ?? 24);
 const SPLIT_MAX_WRAP_RATIO = 0.35;
 const SPLIT_MAX_WRAP_LINES = 10;
 const MAX_HL_CHARS = 80_000;

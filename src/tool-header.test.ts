@@ -5,6 +5,8 @@ import diffRendererExtension, { __testing } from "./index.js";
 
 vi.mock("./core/config.js", () => ({
 	configIndicatorStyle: () => undefined,
+	configSplitMinWidth: () => undefined,
+	configSplitMinCodeWidth: () => undefined,
 	loadPiDiffConfig: () => ({}),
 }));
 

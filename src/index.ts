@@ -36,7 +36,7 @@ import {
 	formatApplyPatchResult,
 	parseApplyPatchInput,
 } from "./core/apply-patch.js";
-import { configIndicatorStyle, loadPiDiffConfig, type PiDiffToolName } from "./core/config.js";
+import { configIndicatorStyle, configSplitMinCodeWidth, configSplitMinWidth, loadPiDiffConfig, type PiDiffToolName } from "./core/config.js";
 import {
 	computeHunkBlocks,
 	type DiffLine,
@@ -446,8 +446,8 @@ function envBg(name: string, fallback: string): string {
 // --- Split-view thresholds ---
 // Split is preferred when there's real room. At narrow widths, a clean stacked
 // (unified) view is better than a cramped split with wrapping.
-const SPLIT_MIN_WIDTH = envInt("DIFF_SPLIT_MIN_WIDTH", 80); // allow split in normal terminals
-const SPLIT_MIN_CODE_WIDTH = envInt("DIFF_SPLIT_MIN_CODE_WIDTH", 24); // short balanced hunks can split
+const SPLIT_MIN_WIDTH = envInt("DIFF_SPLIT_MIN_WIDTH", configSplitMinWidth() ?? 80); // allow split in normal terminals
+const SPLIT_MIN_CODE_WIDTH = envInt("DIFF_SPLIT_MIN_CODE_WIDTH", configSplitMinCodeWidth() ?? 24); // short balanced hunks can split
 const SPLIT_MAX_WRAP_RATIO = 0.35; // wrap-heavy hunks fall back to unified
 const SPLIT_MAX_WRAP_LINES = 10; // absolute cap before unified fallback
 
