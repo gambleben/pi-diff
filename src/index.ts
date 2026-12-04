@@ -36,7 +36,13 @@ import {
 	formatApplyPatchResult,
 	parseApplyPatchInput,
 } from "./core/apply-patch.js";
-import { configIndicatorStyle, configSplitMinCodeWidth, configSplitMinWidth, loadPiDiffConfig, type PiDiffToolName } from "./core/config.js";
+import {
+	configIndicatorStyle,
+	configSplitMinCodeWidth,
+	configSplitMinWidth,
+	loadPiDiffConfig,
+	type PiDiffToolName,
+} from "./core/config.js";
 import {
 	computeHunkBlocks,
 	type DiffLine,
@@ -1391,6 +1397,37 @@ export default async function diffRendererExtension(pi: ExtensionAPI): Promise<v
 		return;
 	}
 	if (!createWriteTool || !createEditTool || !TextComponent) return;
+
+	// bash-diff entry renderer — renders bash command file diffs lazily at the
+	// real TUI width with the entry theme, the same path as the edit tools.
+	pi.registerEntryRenderer("bash-diff", (entry, _opt, theme) => {
+		const details = entry.data as { patch?: string; targets?: string[] } | undefined;
+		if (!details?.patch) return new TextComponent("", 0, 0);
+		const patch = details.patch;
+		const scopeLabel = details.targets?.join(", ") ?? "";
+		const header = theme.fg("muted", `[bash diff · scope: ${scopeLabel}]`);
+		const text = getWidthAwareText(new TextComponent("", 0, 0));
+		const files = parsePatchFiles(patch);
+		const paths = [...patch.matchAll(/^--- (?:a\/)?(.+)$/gm)].map((m) => m[1]);
+		const themeKey = sharedThemeCacheKey(theme);
+		text.__piDiffTask = {
+			placeholder: `${header}\n${theme.fg("muted", "rendering diff…")}`,
+			fallback: header,
+			invalidate: () => {},
+			key: (width: number) => `bash-diff:${themeKey}:${width}:${patch.length}:${files.length}`,
+			render: async (width: number) => {
+				const colors = resolveSharedDiffColors(theme);
+				const parts: string[] = [];
+				for (let i = 0; i < files.length; i++) {
+					const fileLang = paths[i] ? detectDiffLanguage(paths[i]) : undefined;
+					const body = await renderSharedSplit(files[i], fileLang, MAX_PREVIEW_LINES, colors, width);
+					if (body) parts.push(body);
+				}
+				return `${header}\n${parts.join("\n")}`;
+			},
+		};
+		return text;
+	});
 
 	const editHeaderStatsByCallId = new Map<
 		string,

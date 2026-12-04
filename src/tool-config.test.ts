@@ -27,6 +27,7 @@ describe("disabledTools configuration", () => {
 
 		await diffRendererExtension({
 			on: () => {},
+			registerEntryRenderer: () => {},
 			registerTool: (tool: { name: string }) => registeredTools.push(tool.name),
 		} as never);
 
@@ -44,6 +45,7 @@ describe("disabledTools configuration", () => {
 			}> = [];
 			await diffRendererExtension({
 				on: () => {},
+				registerEntryRenderer: () => {},
 				registerTool: (tool: {
 					name: string;
 					execute: (...args: any[]) => Promise<any>;

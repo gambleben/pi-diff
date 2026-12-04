@@ -4,6 +4,16 @@ All notable changes to `@heyhuynhgiabuu/pi-diff` are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Bash snapshot tracking** — pi-diff snapshots files/directories targeted by `bash` commands (APFS clones where available), computes a diff on the result, and renders it as a `bash-diff` message with the same syntax-highlighted renderer as the edit tools (split view when eligible). Absolute paths outside the workspace are tracked. Read-only commands are skipped (commands are split on `&&`, `||`, `;`, `|`; every segment must be read-only). Commands with no resolvable file targets are skipped — no full-workspace snapshots.
+
+### Changed
+
+- **Split-view thresholds from config** — `splitMinWidth` and `splitMinCodeWidth` in `pi-diff.json` are now honored (validated positive numbers); env vars `DIFF_SPLIT_MIN_WIDTH`/`DIFF_SPLIT_MIN_CODE_WIDTH` still take precedence.
+
 ## [0.9.3] — 2026-10-08
 
 ### Changed

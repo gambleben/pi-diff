@@ -187,12 +187,15 @@ export function configColors(cwd?: string): PiDiffJson["colors"] {
 	return loadPiDiffConfig(cwd).colors;
 }
 
-export function configSplitMinWidth(cwd?: string): number | undefined {
-	const v = loadPiDiffConfig(cwd).splitMinWidth;
+function configSplitThreshold(field: "splitMinWidth" | "splitMinCodeWidth", cwd?: string): number | undefined {
+	const v = loadPiDiffConfig(cwd)[field];
 	return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined;
 }
 
+export function configSplitMinWidth(cwd?: string): number | undefined {
+	return configSplitThreshold("splitMinWidth", cwd);
+}
+
 export function configSplitMinCodeWidth(cwd?: string): number | undefined {
-	const v = loadPiDiffConfig(cwd).splitMinCodeWidth;
-	return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined;
+	return configSplitThreshold("splitMinCodeWidth", cwd);
 }

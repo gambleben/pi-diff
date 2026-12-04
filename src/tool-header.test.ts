@@ -47,6 +47,8 @@ const renderTheme = {
 async function getRenderedTools(): Promise<Map<string, any>> {
 	const tools = new Map<string, any>();
 	await diffRendererExtension({
+		on: () => {},
+		registerEntryRenderer: () => {},
 		registerTool(tool: any) {
 			tools.set(tool.name, tool);
 		},
