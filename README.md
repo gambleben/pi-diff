@@ -74,7 +74,7 @@ New content ──┘                                          │
 
 | View        | Used by      | Description                                                                                                                                                       |
 | ----------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Split**   | `edit`, `write` (overwrites), `apply_patch` updates | Side-by-side with old on left, new on right. Diagonal stripes fill empty slots. Used only when the renderer width is at least 80 columns (`DIFF_SPLIT_MIN_WIDTH`), each code column is at least 24 columns (`DIFF_SPLIT_MIN_CODE_WIDTH`), the preview has both removed and added lines within a 2× ratio, fewer than 10 lines would wrap, and less than 35% of lines would wrap. Otherwise falls back to unified. |
+| **Split**   | `edit`, `write` (overwrites), `apply_patch` updates | Side-by-side with old on left, new on right. Diagonal stripes fill empty slots. Used only when the renderer width is at least 80 columns (`splitMinWidth` in `pi-diff.json`, or `DIFF_SPLIT_MIN_WIDTH`), each code column is at least 24 columns (`splitMinCodeWidth` in `pi-diff.json`, or `DIFF_SPLIT_MIN_CODE_WIDTH`), the preview has both removed and added lines within a 2× ratio, fewer than 10 lines would wrap, and less than 35% of lines would wrap. Otherwise falls back to unified. |
 | **Unified** | Fallback for the same previews | Single column with `+`/`-` gutter. Compact, works at any terminal width. |
 
 The renderer width is the available tool area after Pi applies output padding (`0` or `1` on each side). In a full-width tool area, padding 1 leaves an 82-column terminal with 80 renderer columns; narrower panes can reduce this further. Meeting the width threshold alone does not guarantee split: the other checks above still apply. New-file previews use their own view and are not split.
@@ -197,10 +197,10 @@ Override any diff color with hex `#RRGGBB` format:
 
 | Variable                    | Default | Description                                 |
 | --------------------------- | ------- | ------------------------------------------- |
-| `DIFF_SPLIT_MIN_WIDTH`      | `80`    | Minimum renderer width (terminal columns minus 2 × output padding) to use split view |
-| `DIFF_SPLIT_MIN_CODE_WIDTH` | `24`    | Minimum code columns per side in split view |
+| `splitMinWidth`             | `80`    | Minimum renderer width (terminal columns minus 2 × output padding) to use split view. Env `DIFF_SPLIT_MIN_WIDTH` overrides. |
+| `splitMinCodeWidth`         | `24`    | Minimum code columns per side in split view. Env `DIFF_SPLIT_MIN_CODE_WIDTH` overrides. |
 
-`splitMinWidth` and `splitMinCodeWidth` in `pi-diff.json` are not read by pi-diff yet; use the environment variables above. See [CONFIG.md](CONFIG.md).
+Both are honored from `pi-diff.json` (project or global). See [CONFIG.md](CONFIG.md).
 
 ### Example `.envrc`
 
