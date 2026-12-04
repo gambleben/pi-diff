@@ -15,7 +15,7 @@ import { promisify } from "node:util";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Text } from "@earendil-works/pi-tui";
 import { parsePatchFiles } from "./core/diff.js";
-import { lang as detectLanguage, renderUnified, resolveDiffColors } from "./review/hunk-preview.js";
+import { lang as detectLanguage, renderSplit, resolveDiffColors } from "./review/hunk-preview.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -180,7 +180,11 @@ async function computeTargetedDiff(snapDir: string, cwd: string, relTargets: str
 					.replaceAll(`--- ${cleanSnap}`, "--- a/")
 					.replaceAll(`+++ ${cleanCwd}`, "+++ b/")
 					.replaceAll(`--- ${snapDir}`, "--- a/")
-					.replaceAll(`+++ ${cwd}`, "+++ b/");
+					.replaceAll(`+++ ${cwd}`, "+++ b/")
+					.split("\n")
+					.filter((l: string) => !l.startsWith("diff -ruN "))
+					.map((l: string) => l.replace(/^((?:---|\+\+\+) \S+)\t.*$/, "$1"))
+					.join("\n");
 				patches.push(normalized.trimEnd());
 			}
 		}
@@ -340,7 +344,7 @@ async function renderPatch(patch: string): Promise<string> {
 			80,
 			Math.min((process.stdout.columns || Number.parseInt(process.env.COLUMNS ?? "", 10) || 120) - 4, 200),
 		);
-		const body = await renderUnified(files[i], fileLang, 60, colors, width);
+		const body = await renderSplit(files[i], fileLang, 60, colors, width);
 		if (body) parts.push(body);
 	}
 	return parts.join("\n");
@@ -355,7 +359,7 @@ export function registerBashSnapshot(pi: ExtensionAPI): void {
 			if (!details?.patch) return new Text("", 0, 0);
 			const scopeLabel = details.targets[0] === "." ? "workspace" : details.targets.join(", ");
 			const header = theme.fg("muted", `[bash diff · scope: ${scopeLabel} · /bash-undo or /bash-history to revert]`);
-			const body = details.rendered ?? details.patch;
+			const body = details.rendered || details.patch;
 			return new Text(`${header}\n${body}`, 0, 0);
 		});
 	}
